@@ -601,6 +601,29 @@ class TestPostToolContentDeferral:
         assert delta.content == "hello"
         assert delta.tool_calls
 
+    def test_carried_text_precedes_text_before_next_tool(self):
+        engine = _make_engine()
+
+        for index, before, after in [(0, "", " A"), (1, " B", " C")]:
+            delta = engine._events_to_delta(
+                [
+                    SemanticEvent(EventType.TEXT_CHUNK, before),
+                    SemanticEvent(EventType.TOOL_CALL_START, tool_index=index),
+                    SemanticEvent(EventType.TOOL_NAME, "f", tool_index=index),
+                    SemanticEvent(EventType.ARG_VALUE_CHUNK, "{}", tool_index=index),
+                    SemanticEvent(EventType.TOOL_CALL_END, tool_index=index),
+                    SemanticEvent(EventType.TEXT_CHUNK, after),
+                ]
+            )
+            assert delta is not None
+            assert delta.tool_calls
+            assert delta.content == (None if index == 0 else " A B")
+
+        tail = engine._events_to_delta([])
+        assert tail is not None
+        assert tail.content == " C"
+        assert not tail.tool_calls
+
     def test_deferred_content_not_flushed_during_arg_continuation(self):
         """Deferred content from batch N must not mix with arg-continuation
         tool events in batch N+1 — that creates a DeltaMessage with both

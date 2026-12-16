@@ -2,12 +2,12 @@ name: Parser regression 75005
 on:
   push:
     branches: [codex/test-75005]
-    paths: [tests/parser/engine/test_parser_engine.py]
+    paths: [.github/workflows/test-75005.yml, tests/parser/engine/test_parser_engine.py]
 permissions:
   contents: read
 jobs:
   regression:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
@@ -22,4 +22,6 @@ jobs:
           uv pip install pytest pytest-asyncio tblib
           .venv/bin/python -m pytest -q tests/parser/engine/test_parser_engine.py::TestPostToolContentDeferral::test_carried_text_precedes_text_before_next_tool
         env:
-          CMAKE_BUILD_PARALLEL_LEVEL: 4
+          VLLM_TARGET_DEVICE: cpu
+          CMAKE_BUILD_PARALLEL_LEVEL: 2
+          MAX_JOBS: 2

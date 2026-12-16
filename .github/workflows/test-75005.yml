@@ -1,0 +1,25 @@
+name: Parser regression 75005
+on:
+  push:
+    branches: [codex/test-75005]
+    paths: [tests/parser/engine/test_parser_engine.py]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv
+          uv pip install -r requirements/build/cpu.txt --index-strategy unsafe-best-match
+          uv pip install -r requirements/cpu.txt --index-strategy unsafe-best-match
+          uv pip install -e . --no-build-isolation
+          uv pip install pytest pytest-asyncio tblib
+          .venv/bin/python -m pytest -q tests/parser/engine/test_parser_engine.py::TestPostToolContentDeferral::test_carried_text_precedes_text_before_next_tool
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 4

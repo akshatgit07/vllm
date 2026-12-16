@@ -831,6 +831,10 @@ class ParserEngine(Parser):
                 content_parts.append(deferred_now)
             self._deferred_content = ""
 
+        elif carried_deferred and any(content_parts):
+            content_parts.insert(0, carried_deferred)
+            self._deferred_content = self._deferred_content[len(carried_deferred) :]
+
         content_str = "".join(content_parts)
 
         if self._content_has_nonws:
